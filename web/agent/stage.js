@@ -8,8 +8,9 @@
  * Cookies: s2 = chain done, k2 = kstuff requested, s2s = ShadowMountPlus requested.
  *   - no k2   -> request kstuff, set k2
  *   - k2 only -> wait until kstuff had time (smpWaitMs after k2), then request
- *                ShadowMountPlus, set s2s
- *   - s2s     -> "payloads loaded" page
+ *                ShadowMountPlus, set s2s. A "skip wait" button lets the user
+ *                continue immediately after seeing the kstuff success notification.
+ *   - s2s     -> "all done" page
  */
 (function () {
   'use strict';
@@ -18,7 +19,7 @@
     kstuff: 'http://150.40.96.96/payloads/kstuff-14.23-fixedcrt.elf',
     shadowmount: 'http://150.40.96.96/payloads/shadowmountplus.elf',
     kstuffDelayMs: 3000, // small delay so the status text is readable
-    smpWaitMs: 100000, // wait this long after kstuff was requested (kstuff needs ~1-2 min)
+    smpWaitMs: 60000, // shortened; user can skip with the button
   };
 
   function cookie(name) {
@@ -46,6 +47,13 @@
       '&x=1'
     );
   }
+  function banner(title) {
+    return (
+      '====================================\n' +
+      '  ' + title + '\n' +
+      '====================================\n\n'
+    );
+  }
 
   var s2 = Number(cookie('s2') || 0);
   var k2 = Number(cookie('k2') || 0);
@@ -57,7 +65,7 @@
     document.cookie = 'k2=; path=/; max-age=0';
     document.cookie = 's2s=; path=/; max-age=0';
     beacon('/beacon/AUTO_STAGE?e=0');
-    status('PS5 14.23\n\nNo active session. Opening User\'s Guide again will run the chain from the start.');
+    status('PS5 14.23\n\nNo active session.\nOpen User\'s Guide again to run the chain from the start.');
     return;
   }
 
@@ -70,16 +78,18 @@
   if (mode === 'manual') {
     beacon('/beacon/AUTO_STAGE?e=manual');
     status(
-      'PS5 14.23 — chain complete (manual mode)\n\n' +
-        'ELF loader is running on TCP 9021.\n' +
-        'Send payloads from your PC or phone:\n' +
+      banner('MANUAL MODE') +
+        'Chain complete.\nELF loader is on TCP 9021.\n\n' +
+        'Send payloads from PC / phone:\n' +
         '  http://150.40.96.96/control.html\n\n' +
-        '1. Load kstuff 14.23  -> wait 1–2 minutes for\n' +
+        '1. kstuff 14.23\n' +
+        '   wait 1–2 min for\n' +
         '   "FPKG patch installed successfully"\n' +
-        '2. Load ShadowMountPlus  -> web UI http://<console-ip>:10101\n' +
-        '3. Load ftpsrv (optional)\n\n' +
-        'To let the guide load payloads automatically, reboot, open User\'s Guide\n' +
-        'and choose "Autopilot" on the start screen.',
+        '2. ShadowMountPlus\n' +
+        '   → http://<console-ip>:10101\n' +
+        '3. ftpsrv (optional)\n\n' +
+        'Reboot and choose Autopilot on the\n' +
+        'start screen to load these here.',
     );
     return;
   }
@@ -87,12 +97,15 @@
   if (s2s) {
     beacon('/beacon/AUTO_STAGE?e=done');
     status(
-      'PS5 14.23 — payloads loaded\n\n' +
-        'kstuff and ShadowMountPlus were requested in this boot.\n' +
-        'ShadowMountPlus web UI: http://<console-ip>:10101\n' +
+      banner('ALL DONE') +
+        'kstuff and ShadowMountPlus were\n' +
+        'requested in this boot.\n\n' +
+        'ShadowMountPlus web UI:\n' +
+        '  http://<console-ip>:10101\n' +
         'ftpsrv (if loaded): port 2121\n\n' +
-        'More payloads: http://150.40.96.96/control.html\n' +
-        'Reboot the console to run the chain again.',
+        'More payloads:\n' +
+        '  http://150.40.96.96/control.html\n\n' +
+        'Reboot to run the chain again.',
     );
     return;
   }
@@ -104,13 +117,17 @@
     function paintK() {
       status(
         'PS5 14.23 — chain complete\n\n' +
-          'STEP 2 of 3: kstuff\n\n' +
+          banner('STEP 2 of 3:  KSTUFF') +
           'Requesting kstuff in ' + secs + ' s...\n\n' +
-          'This page will then turn into a blank white loader page.\n' +
-          'Wait 1–2 MINUTES for the PS5 notifications:\n' +
+          'This page turns into a blank\n' +
+          'WHITE loader page.\n\n' +
+          'Wait 1–2 minutes for:\n' +
           '  "Installing FPKG patch. Please wait..."\n' +
           '  "FPKG patch installed successfully"\n\n' +
-          'Then open User\'s Guide again for ShadowMountPlus.',
+          'White page for more than 45 s?\n' +
+          '  Circle = back out,\n' +
+          '  then reopen User\'s Guide\n' +
+          '  for STEP 3 (ShadowMountPlus).',
       );
     }
     paintK();
@@ -120,7 +137,7 @@
         clearInterval(t1);
         setCookie('k2', Date.now());
         beacon('/beacon/AUTO_NAV_KSTUFF');
-        status('PS5 14.23 — requesting kstuff...\n\nWait 1–2 minutes for "FPKG patch installed successfully".\nThen open User\'s Guide again.');
+        status('PS5 14.23 — requesting kstuff...\n\nWait 1–2 minutes for\n"FPKG patch installed successfully".\n\nThen press Circle to back out\nand reopen User\'s Guide.');
         location.href = loaderUrl(P.kstuff);
       } else {
         paintK();
@@ -129,31 +146,55 @@
     return;
   }
 
-  // STEP 3: kstuff was requested; wait for it to finish, then request ShadowMountPlus.
+  // STEP 3: kstuff was requested; wait for it to finish (or skip), then request ShadowMountPlus.
   beacon('/beacon/AUTO_STAGE?e=smp_wait');
   var wait = k2 + P.smpWaitMs - Date.now();
   if (wait < 4000) wait = 4000;
   var secs2 = Math.ceil(wait / 1000);
+  var moving = false;
+  var t2 = null;
+
+  function goSmp() {
+    if (moving) return;
+    moving = true;
+    if (t2) clearInterval(t2);
+    setCookie('s2s', Date.now());
+    beacon('/beacon/AUTO_NAV_SMP');
+    status(banner('STEP 3 of 3:  SHADOWMOUNTPLUS') + 'Requesting ShadowMountPlus now...');
+    location.href = loaderUrl(P.shadowmount);
+  }
+
   function paintS() {
     var ageK = Math.round((Date.now() - k2) / 1000);
     status(
       'PS5 14.23 — kstuff requested ' + ageK + ' s ago\n\n' +
-        'STEP 3 of 3: ShadowMountPlus\n\n' +
-        'Make sure you saw the notification "FPKG patch installed successfully"\n' +
+        banner('STEP 3 of 3:  SHADOWMOUNTPLUS') +
+        'Make sure you saw the notification\n' +
+        '"FPKG patch installed successfully"\n' +
         '(kstuff needs about 1–2 minutes).\n\n' +
         'Requesting ShadowMountPlus in ' + secs2 + ' s...\n' +
         'Keep this page open.',
     );
   }
   paintS();
-  var t2 = setInterval(function () {
+
+  var skip = document.createElement('a');
+  skip.href = '#';
+  skip.textContent = 'SKIP WAIT — load ShadowMountPlus now';
+  skip.style.cssText =
+    'display:inline-block;margin:0 26px 24px;padding:16px 20px;border-radius:8px;' +
+    'background:#337ab7;border:1px solid #2e6da4;color:#fff;text-decoration:none;' +
+    'font:26px/1.3 Helvetica,Arial,sans-serif;cursor:pointer;max-width:92vw;box-sizing:border-box';
+  skip.addEventListener('click', function (ev) {
+    ev.preventDefault();
+    goSmp();
+  });
+  document.body.appendChild(skip);
+
+  t2 = setInterval(function () {
     secs2--;
     if (secs2 <= 0) {
-      clearInterval(t2);
-      setCookie('s2s', Date.now());
-      beacon('/beacon/AUTO_NAV_SMP');
-      status('PS5 14.23 — requesting ShadowMountPlus...');
-      location.href = loaderUrl(P.shadowmount);
+      goSmp();
     } else {
       paintS();
     }

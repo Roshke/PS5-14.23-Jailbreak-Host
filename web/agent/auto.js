@@ -43,9 +43,10 @@
   }
 
   var DIALOGS =
-    'If the console shows "System Software Error" (CE-108262-9), press OK.\n' +
-    'If "There is not enough free system memory" appears, press OK,\n' +
-    'then press the PS button and go to the Home screen.\n\n';
+    'IF THE CONSOLE SHOWS ERRORS (normal):\n' +
+    '"System Software Error" → press OK.\n' +
+    '"There is not enough free system memory"\n' +
+    '  → press OK, then PS button → Home.\n\n';
 
   function start() {
     if (started) return;
@@ -61,25 +62,28 @@
     beacon('/beacon/AUTO_CHAIN_' + mode);
     if (mode === 'manual') {
       status(
-        'PS5 14.23 — CHAIN COMPLETE (manual mode)\n\n' +
+        'PS5 14.23 — CHAIN COMPLETE\n(manual mode)\n\n' +
           DIALOGS +
-          'ELF loader is running on TCP 9021.\n' +
-          'Send payloads from your PC or phone:\n' +
+          'ELF loader is now on TCP 9021.\n' +
+          'Send payloads from PC / phone:\n' +
           '  http://150.40.96.96/control.html\n\n' +
-          '1. Load kstuff 14.23  -> wait 1–2 minutes for\n' +
+          '1. kstuff 14.23\n' +
+          '   wait 1–2 min for\n' +
           '   "FPKG patch installed successfully"\n' +
-          '2. Load ShadowMountPlus  -> web UI http://<console-ip>:10101\n' +
-          '3. Load ftpsrv (optional)\n\n' +
-          'Reopening User\'s Guide shows this reminder again.\n' +
-          '(This page may close by itself — that is normal.)',
+          '2. ShadowMountPlus\n' +
+          '   → http://<console-ip>:10101\n' +
+          '3. ftpsrv (optional)\n\n' +
+          'Reopen User\'s Guide to see this again.\n' +
+          '(This page may close itself — normal.)',
       );
     } else {
       status(
         'PS5 14.23 — CHAIN COMPLETE\n\n' +
           DIALOGS +
-          'ELF loader is running on TCP 9021.\n' +
-          'Then open User\'s Guide again to load kstuff.\n' +
-          '(This page may close by itself — that is normal.)',
+          'ELF loader is now on TCP 9021.\n\n' +
+          'Open User\'s Guide again\n' +
+          'to load kstuff.\n\n' +
+          '(This page may close itself — normal.)',
       );
     }
   }
