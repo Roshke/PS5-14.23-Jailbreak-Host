@@ -6,9 +6,12 @@
 <title>PS5 14.23</title>
 <style>
   html, body { margin: 0; background: #111; color: #ddd; font: 13px monospace; }
+  #status { margin: 0; padding: 16px 18px; white-space: pre-wrap; color: #9f9; font: 14px/1.55 Menlo, Consolas, monospace; }
 </style>
 </head>
 <body>
+<pre id="status">PS5 14.23 — running WebKit chain
+Keep this page open. This takes about 30–60 seconds...</pre>
 <script>
 (function () {
   // If the guide nests our page in a subframe, two copies of the trigger
@@ -25,10 +28,22 @@
     return;
   }
 
+  // Stage 2: the chain already ran in this boot (session cookie s2 is set).
+  // Show the payload page instead of running the chain again.
+  if (location.search.indexOf('fresh=1') >= 0) {
+    document.cookie = 's2=; path=/; max-age=0';
+    document.cookie = 's2s=; path=/; max-age=0';
+  } else if (/(?:^|;\s*)s2=/.test(document.cookie)) {
+    var sg = document.createElement('script');
+    sg.src = '/agent/stage.js?t=' + Date.now();
+    document.head.appendChild(sg);
+    return;
+  }
+
   // The guide caches aggressively. Load every script with the same unique
   // stamp, in order, so a stale compat/arw/phase cannot mix with a fresh
   // /rc.js.
-  var stamp = String(Date.now());
+  var stamp = Date.now();
   var files = ['/rc.js', '/agent/compat.js', '/agent/arw23.js', '/agent/auto.js'];
   var index = 0;
 
@@ -36,14 +51,21 @@
     if (typeof window.settle === 'function') {
       window.settle('RECON_SCRIPT_LOAD_FAILED|' + source, false);
     } else {
-      document.title = 'recon load failed: ' + source;
+      document.title = 'load failed: ' + source;
     }
+  }
+
+  function status(text) {
+    try {
+      document.getElementById('status').textContent = text;
+    } catch (e) {}
   }
 
   function phase() {
     var script = document.createElement('script');
     script.src = '/agent/phases/' + encodeURIComponent(window.RC.phase || '00_env') + '.js?t=' + stamp;
     script.onerror = function () {
+      status('Failed to load the chain stage.');
       fail(window.RC.phase || '00_env');
     };
     document.head.appendChild(script);
@@ -59,6 +81,7 @@
     script.src = source + '?t=' + stamp;
     script.onload = next;
     script.onerror = function () {
+      status('Failed to load ' + source);
       fail(source);
     };
     document.head.appendChild(script);

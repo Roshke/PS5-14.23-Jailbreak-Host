@@ -1,6 +1,6 @@
 # PS5 14.23 Jailbreak Host
 
-One-visit host for **PS5 firmware 14.23**: open the User's Guide on a console pointed at our DNS, and the page runs the WebKit chain, starts an ELF loader, then automatically loads **kstuff** and **ShadowMountPlus** so you are ready to install or mount fake packages (fPKG).
+Host for **PS5 firmware 14.23**: point the console DNS at our server and open the User's Guide. The page runs the WebKit chain, starts an ELF loader, and loads **kstuff** and **ShadowMountPlus** (two quick guide opens) so you are ready to install or mount fake packages (fPKG).
 
 | | |
 | --- | --- |
@@ -15,11 +15,11 @@ Tethered: everything is in memory, a reboot cleans the console and you run it ag
 
 1. You set the console DNS to `150.40.96.96` and open **Settings -> Guide & Tips, Health & Safety, and Other Information -> User's Guide**.
 2. The User's Guide request for `manuals.playstation.net` goes to our host. The page runs the 14.23 WebKit chain (userland R/W -> kernel R/W -> root -> sandbox escape -> `jitshm`) and starts `elfldr` on the console's TCP port **9021**.
-3. The page then automatically asks the local loader to fetch and start, in order:
-   - **kstuff 14.23** (ElKerninoStuff 0.1.0, fixed-CRT build) — wait until the **"FPKG patch installed successfully"** notification (about 30-45 seconds).
-   - **ShadowMountPlus 1.7beta11-14.23** — web UI on `http://<console-ip>:10101`.
-   - **ftpsrv v0.23** (optional extra) — FTP on port 2121, anonymous.
-4. Done. The console now accepts native PS5 fPKGs (install or mount via ShadowMountPlus). You can set DNS back to Automatic.
+3. The page then marks this boot with a session cookie and navigates to the local loader URL, which makes the loader fetch and start **kstuff 14.23** (ElKerninoStuff 0.1.0, fixed-CRT build). Wait for the **"FPKG patch installed successfully"** notification (about 30-45 seconds).
+4. Reopen the **User's Guide** (close it and open it again). The page now shows a countdown and then loads **ShadowMountPlus 1.7beta11-14.23** (web UI on `http://<console-ip>:10101`). It shows a "payloads loaded" page afterwards.
+5. Done. Native PS5 fPKGs can now be installed or mounted. Optional extra payloads (ftpsrv, retries) can be sent from the [payload control page](http://150.40.96.96/control.html) with the console IP. You can set DNS back to Automatic.
+
+Why two page loads? From the User's Guide origin, `fetch`/XHR to `127.0.0.1:9021` is blocked as mixed content, but top-level navigation to the loader's HTTP URL works. After that navigation the page script is gone, so the second stage is a fresh guide load driven by a session cookie.
 
 ## Quick start
 
@@ -28,19 +28,20 @@ Tethered: everything is in memory, a reboot cleans the console and you run it ag
    - **Secondary DNS:** `0.0.0.0`
 2. **Settings -> Guide & Tips, Health & Safety, and Other Information -> User's Guide**.
 3. Accept the self-signed certificate warning for `manuals.playstation.net` (Cross; sometimes it needs a second press).
-4. The page is dark while the exploit runs (~30 s). Then a status log appears in the top-left corner and the payloads are loaded automatically (another ~60 s). Wait for the console notifications:
+4. The dark page shows green status text (`PS5 14.23 — running WebKit chain ...`, about 30-60 s). Then it shows `chain complete`, the loader starts on port 9021 and the page requests kstuff automatically. Wait for the console notifications:
    - `Serving ELF loader on <console-ip>:9021`
    - `Installing FPKG patch. Please wait...` then `FPKG patch installed successfully`
-5. After that, open `http://<console-ip>:10101` in a PC browser for ShadowMountPlus, or send more payloads to port 9021.
+   - If the page shows a connection error instead, press Triangle (Reload) once.
+5. Close and reopen **User's Guide**. The page counts down (waiting for the kstuff patch to finish) and then requests ShadowMountPlus automatically. After it says `payloads loaded`, open `http://<console-ip>:10101` in a PC browser (ShadowMountPlus), or use the [payload control page](http://150.40.96.96/control.html) on a PC to send kstuff / ShadowMountPlus / ftpsrv manually.
 
-If the page does not finish, close and reopen User's Guide (fresh WebContent process). A console crash needs a manual power cycle.
+If the chain does not finish, close and reopen User's Guide (fresh WebContent process). A console crash needs a manual power cycle.
 
 ### Notes
 
 - The DNS server answers only `manuals.playstation.net` and `ps5.np.playstation.net`; all other DNS queries are refused, so other online features of the console will not work while this DNS is set. Switch DNS back to Automatic after the page is done.
 - Keep the console on 14.23. Do not update firmware.
 - The chain is verified on a retail PS5 Pro 14.23 (three runs on 2026-12-22: elfldr loaded and TCP 9021 accepted payloads; an alternate ELF payload ran a kernel R/W self-test; a kernel dump payload transferred 51,912,768 bytes with 0 failed chunks). See `evidence/VERIFIED_RUN.md`.
-- The autopilot (step 3) was added on 2026-12-23 after the verified chain runs; it only uses the loader's public HTTP GET `?uri=` interface on port 9021.
+- The autopilot can only reach the loader by top-level navigation (fetch/XHR to `127.0.0.1:9021` from the HTTPS guide page fails as mixed content on the console). That is why the flow is two guide opens: stage 1 requests kstuff, stage 2 requests ShadowMountPlus.
 
 ## Payloads
 
@@ -91,14 +92,15 @@ Useful details for other firmware ports: the 14.23 `ucontext` shift, the FontSeg
 
 ```
 web/                     static bundle served for manuals.playstation.net
-  index.html             loader page (served for any /document/<lang>/ps5/... path)
-  rc.js                  geometry / stage configuration + autopilot payload list
+  index.html             loader page (status text + stage detection + chain loader)
+  rc.js                  geometry / stage configuration + kstuff autopilot config
   agent/
     compat.js            environment shim (logging, beacon transport, globals)
     arw23.js             FontFace UAF -> userland arbitrary read/write (14.23 build)
     phases/08_krecon.js  FontSeg ARW stage, SROP/native stage hand-off
     dq12_extra.js        kernel R/W, root, sandbox escape, jitshm, ELF load
-    auto.js              post-chain autopilot (asks 127.0.0.1:9021 to load payloads)
+    auto.js              stage 1 autopilot: after the chain, navigate to loader ?uri=kstuff
+    stage.js             stage 2 page: countdown, then navigate to loader ?uri=ShadowMountPlus
     elfldr.elf           stock elfldr (fetched by the chain)
 elfldr-src/              matching elfldr source, GPL-3.0 (see its LICENSE)
 evidence/VERIFIED_RUN.md timings and key beacon output from the verified runs
@@ -110,9 +112,10 @@ THIRD_PARTY_NOTICES.md   attribution and third-party license notes
 
 | File | Bytes | SHA-256 |
 | --- | ---: | --- |
-| `web/index.html` | 1,943 | `0236081783139aa97e96d3eea87a9738b0774a942e49a05a41c90611da506fd3` |
-| `web/rc.js` | 947 | `f5e4ab9c8ee824be90c84ba72cbea4ded72570306638db8c6af6deb6f1bf2088` |
-| `web/agent/auto.js` | 3,303 | `a26fe19ed330c43016547b71f308d289b97def60d9fe03d57c1ce84519dd461f` |
+| `web/index.html` | 2,867 | `37fe56e3cb015a7ae6e2a75f78e24446a98676ba691178978a7c952bee1be318` |
+| `web/rc.js` | 606 | `6d91b27c7205cf3d4a5653d3c3263cbc2db1cf7b87d02b874fddeb6dc6d00961` |
+| `web/agent/auto.js` | 1,900 | `c578df0f61c398fcdb87fb31a96bf3655449bcc085deba6587c5518ce4b1b002` |
+| `web/agent/stage.js` | 2,534 | `034a76262d8c3d233b927a91e9e492472dc344b60836ce1bb84b1b6b2a560c56` |
 | `web/agent/compat.js` | 5,350 | `82267577aa53d150411922c846b3e027c9bebe46332b41e8a3093646e7cb736f` |
 | `web/agent/arw23.js` | 66,751 | `c2a6b85478ba1476425683440e0525c7153500d0f1196a7308b0f35b2db0e82b` |
 | `web/agent/phases/08_krecon.js` | 190,684 | `56a754bc4192b71e7f33720576c6e65fd75298eed1d8c91c0dab621de803f384` |
