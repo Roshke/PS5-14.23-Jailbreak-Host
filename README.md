@@ -11,6 +11,10 @@ Host for **PS5 firmware 14.23**: point the console DNS at our server and open th
 
 Tethered: everything is in memory, a reboot cleans the console and you run it again.
 
+## Screenshot
+
+![PS5 14.23 User's Guide: "FPKG patch installed successfully" toast, STEP 3 of 3 SHADOWMOUNTPLUS page with SKIP WAIT button, watermark github.com/Roshke/PS5-14.23-Jailbreak-Host · DNS 150.40.96.96](docs/guide-step3.jpg)
+
 ## What a visit does
 
 1. You set the console DNS to `150.40.96.96` and open **Settings -> Guide & Tips, Health & Safety, and Other Information -> User's Guide**.
