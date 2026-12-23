@@ -1,19 +1,18 @@
 /*
- * Post-chain autopilot, stage 1.
+ * Post-chain hook (end of dq12_extra.js -> window.__autoChainDone, with the
+ * settle wrapper as fallback).
  *
- * Runs when the WebKit chain finishes (called from the end of dq12_extra.js
- * via window.__autoChainDone, with the settle wrapper as a fallback).
- * Marks this boot with a session cookie and navigates the guide page to the
- * local ELF loader on 127.0.0.1:9021 so it fetches and starts kstuff.
- *
- * The loader's HTTP endpoint is only reachable by top-level navigation from
- * the guide page (fetch/XHR to 127.0.0.1 fail as mixed content).
+ * The WebContent process usually dies right after the chain (the console then
+ * shows the "System Software Error" dialog), so we must NOT rely on timers
+ * here. We only mark this boot with a session cookie (s2) and show what to do.
+ * The kstuff request is done by the fresh stage-2 page (stage.js) when the
+ * user opens User's Guide again.
  */
 (function () {
   'use strict';
 
-  var cfg = (window.RC && window.RC.auto) || null;
-  if (!cfg || !cfg.kstuff) return;
+  var cfg = window.RC && window.RC.auto;
+  if (!cfg) return;
 
   var started = false;
   var statusEl = null;
@@ -31,45 +30,25 @@
     } catch (e) {}
   }
 
-  function loaderUrl(u) {
-    return (
-      'http://127.0.0.1:9021/?uri=' +
-      encodeURIComponent(u + (u.indexOf('?') < 0 ? '?pipe=0' : '&pipe=0')) +
-      '&x=1'
-    );
-  }
-
   function start() {
     if (started) return;
     started = true;
     try {
-      // Session cookie (no max-age): survives guide reloads in this boot,
-      // cleared on reboot. s2s marks "ShadowMountPlus requested".
+      // Session cookies (no max-age): survive guide reloads in this boot,
+      // cleared on reboot. s2 = chain done, k2 = kstuff requested, s2s = SMP requested.
       document.cookie = 's2=' + Date.now() + '; path=/';
+      document.cookie = 'k2=; path=/; max-age=0';
       document.cookie = 's2s=; path=/; max-age=0';
     } catch (e) {}
-    beacon('/beacon/AUTO_START');
-    var delay = cfg.kstuffDelayMs || 5000;
+    beacon('/beacon/AUTO_CHAIN');
     status(
       'PS5 14.23 — CHAIN COMPLETE\n\n' +
-        'ELF loader is starting on TCP 9021.\n' +
-        'kstuff will be requested in ' + Math.round(delay / 1000) + ' s.\n\n' +
-        'IMPORTANT: kstuff needs about 1–2 MINUTES to install the FPKG patch.\n' +
-        'Wait for the PS5 notification "FPKG patch installed successfully",\n' +
-        'then close and reopen User\'s Guide to load ShadowMountPlus.\n\n' +
-        'Keep this page open.',
+        'If the console shows "System Software Error" (CE-108262-9), press OK.\n' +
+        'If "There is not enough free system memory" appears, press OK,\n' +
+        'then press the PS button and go to the Home screen.\n\n' +
+        'Then open User\'s Guide again to load kstuff.\n' +
+        '(This page may close by itself — that is normal.)',
     );
-    setTimeout(function () {
-      status(
-        'PS5 14.23 — requesting kstuff...\n\n' +
-          'This page will turn into a blank loader page.\n' +
-          'Wait about 1–2 minutes for the notification\n' +
-          '"FPKG patch installed successfully".\n' +
-          'Then close and reopen User\'s Guide.',
-      );
-      beacon('/beacon/AUTO_NAV_KSTUFF');
-      location.href = loaderUrl(cfg.kstuff);
-    }, delay);
   }
 
   window.__autoChainDone = start;
