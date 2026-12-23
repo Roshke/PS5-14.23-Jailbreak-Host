@@ -95,6 +95,10 @@ Useful details for other firmware ports: the 14.23 `ucontext` shift, the FontSeg
 
 ```
 web/                     static bundle served for manuals.playstation.net
+site/                    portal + payload control page sources (served at https://150.40.96.96/)
+  index.html             portal (setup tutorial, payload downloads, credits, console quick links)
+  control.html           manual payload control page (live links, new-tab buttons)
+  style.css              shared stylesheet (Bootstrap-3 era look, mobile friendly)
   index.html             loader page: start-screen mode chooser (Autopilot/Manual) + stage detection + chain loader
   rc.js                  geometry / stage configuration + kstuff autopilot config
   agent/

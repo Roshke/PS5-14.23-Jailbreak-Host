@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PS5 14.23 &mdash; Jailbreak Host</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<nav class="navbar navbar-inverse navbar-static-top">
+  <div class="container">
+    <div class="navbar-header">
+      <span class="navbar-brand">PS5&nbsp;/&nbsp;14.23</span>
+    </div>
+    <ul class="nav navbar-nav navbar-right">
+      <li><a href="/">Home</a></li>
+      <li><a href="#setup">Setup</a></li>
+      <li><a href="#payloads">Payloads</a></li>
+      <li><a href="/control.html">Control</a></li>
+      <li><a href="#credits">Credits</a></li>
+      <li><a href="https://github.com/Roshke/PS5-14.23-Jailbreak-Host">GitHub</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="jumbotron">
+  <div class="container">
+    <h1>PS5 Firmware 14.23</h1>
+    <p class="lead">WebKit chain &rarr; ELF loader &rarr; kstuff &rarr; ShadowMountPlus, in two quick User's Guide opens. Ready for fake packages.</p>
+    <p class="meta">DNS <code>150.40.96.96</code> &middot; Verified on retail PS5 Pro 14.23 &middot; Tethered (re-run after every reboot)</p>
+    <p><a class="btn btn-primary btn-lg" href="#setup">Setup instructions</a>
+       <a class="btn btn-default btn-lg" href="https://github.com/Roshke/PS5-14.23-Jailbreak-Host">Source on GitHub</a></p>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="panel panel-default" id="console">
+    <div class="panel-heading"><h2 class="panel-title">Your console</h2></div>
+    <div class="panel-body">
+      <div class="iprow">
+        <label for="ip">Console IP address</label>
+        <input id="ip" type="text" placeholder="192.168.x.x" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="decimal">
+        <span class="hint">PS5: Settings &rarr; Network &rarr; View Connection Status</span>
+      </div>
+      <div class="btnrow">
+        <a id="go-ui" class="btn btn-primary btn-lg disabled" target="_blank" rel="noopener">Open ShadowMountPlus UI &#8599;</a>
+        <a class="btn btn-default btn-lg" href="/control.html" id="go-control">Payload control page</a>
+      </div>
+      <p class="note">Enter your console IP once. It is saved in this browser and updates the links on this page and on the control page live. <a id="lnk-ui" target="_blank" rel="noopener" class="disabled">ShadowMountPlus web UI (port 10101)</a> opens in a new tab.</p>
+    </div>
+  </div>
+
+  <div class="panel panel-default" id="setup">
+    <div class="panel-heading"><h2 class="panel-title">Setup</h2></div>
+    <div class="panel-body">
+      <p>You need a PS5 on firmware <strong>14.23</strong> and a computer on the same network. No PSN account is required.</p>
+      <ol class="steps">
+        <li>
+          <strong>Point the console DNS at this host.</strong><br>
+          Settings &rarr; Network &rarr; Settings &rarr; Set Up Internet Connection &rarr; your network &rarr; Advanced Settings &rarr; DNS Settings &rarr; Manual.<br>
+          Primary DNS: <code>150.40.96.96</code> &nbsp; Secondary DNS: <code>0.0.0.0</code>
+        </li>
+        <li>
+          <strong>Open the User's Guide.</strong><br>
+          Settings &rarr; Guide &amp; Tips, Health &amp; Safety, and Other Information &rarr; User's Guide.<br>
+          Accept the certificate warning for <code>manuals.playstation.net</code> (press Cross; it may need a second press).
+        </li>
+        <li>
+          <strong>Choose on the start screen: Autopilot or Manual (PC / phone).</strong><br>
+          The page asks <em>"how should payloads be loaded after the chain?"</em> with two buttons: <strong>Autopilot</strong> (the guide loads kstuff and ShadowMountPlus for you)
+          or <strong>Manual — PC / phone</strong> (the guide only runs the chain and starts the ELF loader; you send payloads yourself from
+          <a href="/control.html">the payload control page</a>). It remembers your last choice and starts automatically after 12 seconds if you tap nothing.<br>
+          <span class="note">Tap the option you want. If tapping does nothing, just wait: it starts with your last mode after 12 seconds.</span>
+        </li>
+        <li>
+          <strong>Autopilot: wait 30–60 seconds while the page shows "running WebKit chain".</strong><br>
+          <em>(Manual mode: skip to the note below after the chain finishes.)</em>
+          The page shows green status text while the chain runs. When it finishes it shows <em>"CHAIN COMPLETE"</em> and the ELF loader
+          starts on TCP 9021 (<em>"Serving ELF loader on &lt;console-ip&gt;:9021"</em>).<br>
+          <strong>Expected console dialogs — this is normal:</strong>
+          <ul class="links">
+            <li><em>"System Software Error &mdash; Something went wrong with the system software"</em> (CE-108262-9), with debug notes such as
+              <em>"Spawning elfldr.elf..."</em> / <em>"Bootstrapping elfldr.elf..."</em> &rarr; press <strong>OK</strong>.</li>
+            <li><em>"There is not enough free system memory"</em> &rarr; press <strong>OK</strong>, then press the <strong>PS button</strong> to back out and go to the <strong>Home screen</strong>.</li>
+          </ul>
+          The ELF loader keeps running. Do <strong>not</strong> reboot the console.
+        </li>
+        <li>
+          <strong>Load kstuff: open User's Guide again.</strong><br>
+          From the Home screen: Settings &rarr; Guide &amp; Tips, Health &amp; Safety, and Other Information &rarr; User's Guide.
+          This is a fresh page ("STEP 2 of 3: kstuff"); it requests <strong>kstuff 14.23</strong> from the loader automatically
+          and turns into a blank white loader page.<br>
+          Wait <strong>1–2 minutes</strong> for the notifications <em>"Installing FPKG patch. Please wait..."</em> and then
+          <em>"FPKG patch installed successfully"</em>. (If a "System Software Error" or "not enough free system memory" dialog appears here too,
+          press OK and back out with the PS button; the loader keeps running.)
+        </li>
+        <li>
+          <strong>Load ShadowMountPlus: open User's Guide one more time.</strong><br>
+          After the "FPKG patch installed successfully" notification, open User's Guide again ("STEP 3 of 3: ShadowMountPlus").
+          It counts down (waiting for kstuff's patch time) and then requests <strong>ShadowMountPlus</strong>. When the page says
+          "payloads loaded", its web UI is at <code>http://&lt;console-ip&gt;:10101</code>.<br>
+          Manual control (PC or phone): open <a href="/control.html">the payload control page</a>, enter the console IP and press
+          the buttons (kstuff &rarr; ShadowMountPlus &rarr; optional ftpsrv on port 2121). Links update live as you type the IP and open in new tabs.
+        </li>
+        <li>
+          <strong>You are ready.</strong><br>
+          You can set DNS back to Automatic. Everything is in memory and resets on reboot; to run again after a reboot start from step 2.
+          Manual-mode users: after step 3 (chain done, PS button &rarr; Home), open <a href="/control.html">the control page</a> on your PC or phone and send
+          kstuff (wait 1–2 min for "FPKG patch installed successfully"), then ShadowMountPlus, then optional ftpsrv.
+        </li>
+      </ol>
+      <p class="note">If the chain does not complete, close and reopen User's Guide (fresh WebContent process) and try again. A console crash needs a manual power cycle. Keep the console on 14.23, do not update.</p>
+    </div>
+  </div>
+
+  <div class="panel panel-default" id="payloads">
+    <div class="panel-heading"><h2 class="panel-title">Payloads</h2></div>
+    <div class="panel-body">
+      <p>The guide page loads these automatically after the chain. They can also be downloaded or sent manually to TCP port 9021 of the console.</p>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Payload</th><th>Download</th><th>Size</th><th>SHA-256</th><th>Source</th></tr></thead>
+          <tbody>
+            <tr>
+              <td>kstuff 14.23 (fixed-CRT ElKerninoStuff 0.1.0)</td>
+              <td><a href="/payloads/kstuff-14.23-fixedcrt.elf">kstuff-14.23-fixedcrt.elf</a></td>
+              <td>2,062,848</td>
+              <td><code class="sha">33f0a608f59b7f5f5e5122b42f32752ab87f1a51d579fed653db66eb747011b7</code></td>
+              <td><a href="https://github.com/PoxiiTV/kstuff-14.23-fixed">PoxiiTV</a> (GPL-3.0)</td>
+            </tr>
+            <tr>
+              <td>ShadowMountPlus 1.7beta11-14.23</td>
+              <td><a href="/payloads/shadowmountplus.elf">shadowmountplus.elf</a> (<a href="/payloads/ShadowMountPlus_1.7beta11-14.23.zip">zip</a>)</td>
+              <td>3,614,944</td>
+              <td><code class="sha">3b604058665a0cdf3fcf85349798b563441ceb3dd26483e73db2b30898432a67</code></td>
+              <td><a href="https://github.com/Fenix46/ShadowMountPlus-14.23">Fenix46</a> (GPL-3.0)</td>
+            </tr>
+            <tr>
+              <td>ftpsrv v0.23 (optional)</td>
+              <td><a href="/payloads/ftpsrv-ps5.elf">ftpsrv-ps5.elf</a></td>
+              <td>192,728</td>
+              <td><code class="sha">93a20d6279e41af4a3d7c5d19edfa7954711a30e6dee921f7a33f3e447ef2ab9</code></td>
+              <td><a href="https://github.com/ps5-payload-dev/ftpsrv">ps5-payload-dev</a> (GPL-3.0)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Why a fixed kstuff? The official ElKerninoStuff 0.1.0 binary was built with an older payload SDK and dies with SIGILL on 14.23 before it starts. The fixed build is the same source relinked with the current SDK. Licenses and upstream links are in <a href="/payloads/README.txt">/payloads/README.txt</a>.</p>
+      <h3>What works on 14.23</h3>
+      <ul class="links">
+        <li>Native PS5 fPKGs: install or mount (verified with Minecraft <code>PPSA17221</code>).</li>
+        <li>PS4 fPKGs: install, but do <strong>not</strong> launch on the 14.23 kstuff 0.1.0 build (<code>CE-100096-6</code>). PS1/PS2 classics are PS4 packages, so they are affected too.</li>
+        <li>On some consoles the FPKG patch can fail after a reboot (alias-1423 gate race); retry or reboot.</li>
+      </ul>
+      <h3>Manual control ("toggles")</h3>
+      <p>Open <a href="/control.html"><strong>the payload control page</strong></a> on your PC, enter the console IP and press
+      <em>Load kstuff</em> / <em>Load ShadowMountPlus</em> / <em>Load ftpsrv</em>. Each button opens the local loader URL in a new tab.
+      This works while the ELF loader from the current boot is running.</p>
+      <h3>Sending payloads manually to port 9021</h3>
+      <pre class="cmd"># raw ELF upload (netcat)
+nc -N &lt;console-ip&gt; 9021 &lt; payload.elf
+
+# or ask the console to fetch a payload URL
+curl -i "http://&lt;console-ip&gt;:9021/?uri=http%3A%2F%2F150.40.96.96%2Fpayloads%2Fftpsrv-ps5.elf%3Fpipe%3D0&amp;x=1"
+
+# or with Python (no netcat)
+python3 -c "import socket,sys; s=socket.create_connection((sys.argv[1],9021)); s.sendall(open(sys.argv[2],'rb').read()); s.shutdown(socket.SHUT_WR); print(s.recv(65536).decode('utf-8','replace'))" &lt;console-ip&gt; payload.elf</pre>
+      <p class="note">TCP 9021 is an unauthenticated root payload server on the console LAN. Use it on a trusted network only and reboot when done.</p>
+    </div>
+  </div>
+
+  <div class="panel panel-default" id="details">
+    <div class="panel-heading"><h2 class="panel-title">What the chain does</h2></div>
+    <div class="panel-body">
+      <ol class="stages">
+        <li>WebKit <code>CSSFontFace</code> / <code>fontRanges()</code> reentrancy UAF &rarr; heap overlap &rarr; userland arbitrary read/write.</li>
+        <li>SROP pivot and a native syscall stage in the WebContent process.</li>
+        <li>GPU stale-PTE and fd-table reclaim &rarr; fake pipe &rarr; kernel read/write (KASLR slide recovered).</li>
+        <li><code>ucred</code> patch to root, temporary <code>security_flags</code> write through GPU DMA, sandbox escape via the ShellUI process directories.</li>
+        <li><code>jitshm</code> executable mappings &rarr; native shellcode &rarr; ELF loader fetched from this host and started.</li>
+        <li>The loader opens TCP 9021. The guide page then asks it (by top-level navigation to its HTTP GET <code>?uri=</code> endpoint) to fetch and start kstuff from this host; reopening User's Guide requests ShadowMountPlus. ftpsrv and manual retries can be sent from the control page.</li>
+      </ol>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Firmware</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td>14.23</td><td>Chain verified on retail PS5 Pro (2026-12-22)</td></tr>
+            <tr><td>other firmware</td><td>Not supported</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">The chain is tethered: everything lives in memory and a reboot restores the console. Verified on a retail PS5 Pro; other PS5 models on 14.23 are untested.</p>
+    </div>
+  </div>
+
+  <div class="panel panel-default" id="credits">
+    <div class="panel-heading"><h2 class="panel-title">Credits</h2></div>
+    <div class="panel-body">
+      <p>This host stands on public research and open-source tools from the PS5 homebrew community:</p>
+      <ul class="credits">
+        <li><a href="https://github.com/ZigZagBoi1/V14.00-v14.23-Research">ZigZagBoi1 / V14.00-v14.23-Research</a> and its contributors &mdash; WebKit ARW and 14.x research (CC BY-NC 4.0).</li>
+        <li><a href="https://github.com/Unkown607">Unkown607</a> &mdash; PS5 14.20 full WebKit chain (PR #415).</li>
+        <li><a href="https://github.com/Andrew-dll">Andrew-dll</a> &mdash; galberik userland (MIT).</li>
+        <li><a href="https://github.com/nyck511">nyck511</a> &mdash; 14.23 chain port (PR #417) and the elfldr selector patch.</li>
+        <li><a href="https://github.com/blitzedzz-3">blitzedzz-3</a> &mdash; 14.23 kernel offsets and payload tooling.</li>
+        <li><a href="https://github.com/ps5-payload-dev/elfldr">ps5-payload-dev / elfldr</a> (John T&ouml;rnblom) &mdash; ELF loader (GPL-3.0).</li>
+        <li><a href="https://github.com/Fenix46/kstuff-ng-14.23">Fenix46</a>, <a href="https://github.com/BreadJS">BreadJS</a> and the kstuff-ng maintainers (sleirsgoevy, EchoStretch, drakmor and others) &mdash; ElKerninoStuff / kstuff-ng.</li>
+        <li><a href="https://github.com/PoxiiTV">PoxiiTV</a> &mdash; fixed-CRT kstuff build for 14.23.</li>
+        <li><a href="https://github.com/drakmor">drakmor</a> &mdash; original ShadowMountPlus; <a href="https://github.com/Fenix46/ShadowMountPlus-14.23">Fenix46</a> &mdash; 14.23 build.</li>
+        <li><a href="https://github.com/ps5-payload-dev/ftpsrv">ps5-payload-dev</a> &mdash; ftpsrv.</li>
+      </ul>
+      <p class="note">Source, hashes and full license notices: <a href="https://github.com/Roshke/PS5-14.23-Jailbreak-Host">github.com/Roshke/PS5-14.23-Jailbreak-Host</a>.</p>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <p>Not affiliated with Sony Interactive Entertainment. For use on your own console only. No game dumps are hosted or linked here.</p>
+    <p>Static page &middot; no trackers &middot; host 150.40.96.96 &middot; updated 2026-12-23</p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var ipEl = document.getElementById('ip');
+  var goUi = document.getElementById('go-ui');
+  var lnkUi = document.getElementById('lnk-ui');
+  var goCtl = document.getElementById('go-control');
+  if (!ipEl) return;
+
+  function validIp(s) {
+    if (!/^\d{1,3}(\.\d{1,3}){3}$/.test(s)) return false;
+    var p = s.split('.');
+    for (var i = 0; i < 4; i++) if (Number(p[i]) > 255) return false;
+    return true;
+  }
+  function refresh() {
+    var ip = (ipEl.value || '').trim();
+    var ok = validIp(ip);
+    if (ok) {
+      goUi.href = 'http://' + ip + ':10101/';
+      goUi.classList.remove('disabled');
+      goCtl.href = '/control.html?ip=' + encodeURIComponent(ip);
+      lnkUi.href = 'http://' + ip + ':10101/';
+      lnkUi.textContent = 'http://' + ip + ':10101/';
+      lnkUi.classList.remove('disabled');
+      try { localStorage.setItem('ps5_ip', ip); } catch (e) {}
+    } else {
+      goUi.removeAttribute('href');
+      goUi.classList.add('disabled');
+      goCtl.href = '/control.html';
+      lnkUi.removeAttribute('href');
+      lnkUi.textContent = 'ShadowMountPlus web UI (port 10101)';
+      lnkUi.classList.add('disabled');
+    }
+  }
+  try {
+    var q = new URLSearchParams(location.search).get('ip');
+    var saved = localStorage.getItem('ps5_ip');
+    if (q && validIp(q.trim())) ipEl.value = q.trim();
+    else if (saved && validIp(saved)) ipEl.value = saved;
+  } catch (e) {}
+  ipEl.addEventListener('input', refresh);
+  ipEl.addEventListener('change', refresh);
+  refresh();
+})();
+</script>
+
+</body>
+</html>
