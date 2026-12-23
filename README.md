@@ -5,7 +5,7 @@ Host for **PS5 firmware 14.23**: point the console DNS at our server and open th
 | | |
 | --- | --- |
 | **DNS** | `150.40.96.96` |
-| **Web** | <http://150.40.96.96/> |
+| **Web** | <https://150.40.96.96/> (trusted Let's Encrypt IP cert) or <http://150.40.96.96/> |
 | **Guide (chain)** | `https://manuals.playstation.net` (certificate warning: accept it) |
 | **Supported** | Retail PS5 on firmware **14.23** (verified on PS5 Pro; other models untested) |
 
