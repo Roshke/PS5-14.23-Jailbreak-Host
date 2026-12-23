@@ -15,7 +15,7 @@ Tethered: everything is in memory, a reboot cleans the console and you run it ag
 
 1. You set the console DNS to `150.40.96.96` and open **Settings -> Guide & Tips, Health & Safety, and Other Information -> User's Guide**.
 2. The User's Guide request for `manuals.playstation.net` goes to our host. The page runs the 14.23 WebKit chain (userland R/W -> kernel R/W -> root -> sandbox escape -> `jitshm`) and starts `elfldr` on the console's TCP port **9021**.
-3. The page then marks this boot with a session cookie and navigates to the local loader URL, which makes the loader fetch and start **kstuff 14.23** (ElKerninoStuff 0.1.0, fixed-CRT build). Wait for the **"FPKG patch installed successfully"** notification (about 30-45 seconds).
+3. The page then marks this boot with a session cookie and, after 5 seconds, navigates to the local loader URL, which makes the loader fetch and start **kstuff 14.23** (ElKerninoStuff 0.1.0, fixed-CRT build). **kstuff needs about 1-2 minutes** to install the FPKG patch; wait for the **"FPKG patch installed successfully"** notification.
 4. Reopen the **User's Guide** (close it and open it again). The page now shows a countdown and then loads **ShadowMountPlus 1.7beta11-14.23** (web UI on `http://<console-ip>:10101`). It shows a "payloads loaded" page afterwards.
 5. Done. Native PS5 fPKGs can now be installed or mounted. Optional extra payloads (ftpsrv, retries) can be sent from the [payload control page](http://150.40.96.96/control.html) with the console IP. You can set DNS back to Automatic.
 
@@ -28,11 +28,11 @@ Why two page loads? From the User's Guide origin, `fetch`/XHR to `127.0.0.1:9021
    - **Secondary DNS:** `0.0.0.0`
 2. **Settings -> Guide & Tips, Health & Safety, and Other Information -> User's Guide**.
 3. Accept the self-signed certificate warning for `manuals.playstation.net` (Cross; sometimes it needs a second press).
-4. The dark page shows green status text (`PS5 14.23 — running WebKit chain ...`, about 30-60 s). Then it shows `chain complete`, the loader starts on port 9021 and the page requests kstuff automatically. Wait for the console notifications:
+4. The dark page shows green status text (`PS5 14.23 - running WebKit chain ...`, about 30-60 s). Then it shows `CHAIN COMPLETE`, the loader starts on port 9021 and the page requests kstuff after 5 s. Wait for the console notifications (kstuff needs about 1-2 minutes):
    - `Serving ELF loader on <console-ip>:9021`
    - `Installing FPKG patch. Please wait...` then `FPKG patch installed successfully`
    - If the page shows a connection error instead, press Triangle (Reload) once.
-5. Close and reopen **User's Guide**. The page counts down (waiting for the kstuff patch to finish) and then requests ShadowMountPlus automatically. After it says `payloads loaded`, open `http://<console-ip>:10101` in a PC browser (ShadowMountPlus), or use the [payload control page](http://150.40.96.96/control.html) on a PC to send kstuff / ShadowMountPlus / ftpsrv manually.
+5. Close and reopen **User's Guide**. The page counts down (waiting until about 100 s after the chain for the kstuff patch to finish) and then requests ShadowMountPlus automatically. After it says `payloads loaded`, open `http://<console-ip>:10101` in a PC browser (ShadowMountPlus), or use the [payload control page](http://150.40.96.96/control.html) on a PC or phone: enter the console IP (links update live and open in new tabs) to send kstuff / ShadowMountPlus / ftpsrv manually.
 
 If the chain does not finish, close and reopen User's Guide (fresh WebContent process). A console crash needs a manual power cycle.
 
@@ -98,9 +98,9 @@ web/                     static bundle served for manuals.playstation.net
     compat.js            environment shim (logging, beacon transport, globals)
     arw23.js             FontFace UAF -> userland arbitrary read/write (14.23 build)
     phases/08_krecon.js  FontSeg ARW stage, SROP/native stage hand-off
-    dq12_extra.js        kernel R/W, root, sandbox escape, jitshm, ELF load
-    auto.js              stage 1 autopilot: after the chain, navigate to loader ?uri=kstuff
-    stage.js             stage 2 page: countdown, then navigate to loader ?uri=ShadowMountPlus
+    dq12_extra.js        kernel R/W, root, sandbox escape, jitshm, ELF load (+ one-line __autoChainDone hook at the end)
+    auto.js              stage 1 autopilot: after the chain, navigate to loader ?uri=kstuff (5 s delay)
+    stage.js             stage 2 page: waits ~100 s after the chain, then navigates to loader ?uri=ShadowMountPlus
     elfldr.elf           stock elfldr (fetched by the chain)
 elfldr-src/              matching elfldr source, GPL-3.0 (see its LICENSE)
 evidence/VERIFIED_RUN.md timings and key beacon output from the verified runs
@@ -113,13 +113,13 @@ THIRD_PARTY_NOTICES.md   attribution and third-party license notes
 | File | Bytes | SHA-256 |
 | --- | ---: | --- |
 | `web/index.html` | 2,867 | `37fe56e3cb015a7ae6e2a75f78e24446a98676ba691178978a7c952bee1be318` |
-| `web/rc.js` | 606 | `6d91b27c7205cf3d4a5653d3c3263cbc2db1cf7b87d02b874fddeb6dc6d00961` |
-| `web/agent/auto.js` | 1,900 | `c578df0f61c398fcdb87fb31a96bf3655449bcc085deba6587c5518ce4b1b002` |
-| `web/agent/stage.js` | 2,534 | `034a76262d8c3d233b927a91e9e492472dc344b60836ce1bb84b1b6b2a560c56` |
+| `web/rc.js` | 606 | `9677b9444625e1d4438001b468c516d0d497a46cd5da222a5545f77456dacd85` |
+| `web/agent/auto.js` | 2,733 | `f22ea49fc3bd5527a7c8b919440b1cd4d3ea95540e0332690ff3d40f8284f0bd` |
+| `web/agent/stage.js` | 3,025 | `6f59fbff9129237b13df72c120f374378cf3e6871ca7d421d96f19c02b57ddad` |
 | `web/agent/compat.js` | 5,350 | `82267577aa53d150411922c846b3e027c9bebe46332b41e8a3093646e7cb736f` |
 | `web/agent/arw23.js` | 66,751 | `c2a6b85478ba1476425683440e0525c7153500d0f1196a7308b0f35b2db0e82b` |
 | `web/agent/phases/08_krecon.js` | 190,684 | `56a754bc4192b71e7f33720576c6e65fd75298eed1d8c91c0dab621de803f384` |
-| `web/agent/dq12_extra.js` | 128,993 | `931455ac67174ac89ccc660632c3d35b340bbb8dba7e90e4b3425db6ae25e190` |
+| `web/agent/dq12_extra.js` | 129,090 | `0775519493c2b4a2f2ca7571fa5fbe13ab849e8d8bef0196dfcf9d9955762475` |
 | `web/agent/elfldr.elf` | 394,480 | `414b08604a058c6a464b13bdbc43b1cc200096bdbd1b16412b31c360e3856b84` |
 
 ## Self-hosting

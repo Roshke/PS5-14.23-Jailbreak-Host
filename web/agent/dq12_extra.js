@@ -2702,3 +2702,4 @@
     );
   }
 })();
+try { if (typeof window.__autoChainDone === 'function') window.__autoChainDone(); } catch (e) {}
