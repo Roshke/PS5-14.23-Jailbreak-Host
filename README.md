@@ -18,7 +18,7 @@ Tethered: everything is in memory, a reboot cleans the console and you run it ag
 3. The page runs the 14.23 WebKit chain (userland R/W -> kernel R/W -> root -> sandbox escape -> `jitshm`) and starts `elfldr` on the console's TCP port **9021**.
 4. **Autopilot:** the page marks this boot with a session cookie and shows `CHAIN COMPLETE`. The WebContent process then usually dies (the console shows the **"System Software Error" CE-108262-9** dialog with debug notes such as `Spawning elfldr.elf...` / `Bootstrapping elfldr.elf...` — press **OK**; if **"There is not enough free system memory"** appears, press **OK**, then the **PS button** to back out to the Home screen). `elfldr` keeps running on TCP **9021**.
    **Manual:** same chain and dialogs, but the guide does not load any payload; reopen User's Guide for a reminder page and send payloads from the [payload control page](http://150.40.96.96/control.html) on a PC or phone (kstuff -> wait 1-2 min for `FPKG patch installed successfully` -> ShadowMountPlus -> optional ftpsrv).
-5. **Autopilot** — open the **User's Guide** again. This is a fresh page ("STEP 2 of 3: kstuff") that requests **kstuff 14.23** (ElKerninoStuff 0.1.0, fixed-CRT build) from the loader and turns into a blank white loader page. **kstuff needs about 1-2 minutes** to install the FPKG patch; wait for the **"FPKG patch installed successfully"** notification. If the white page stays for more than ~45 s, press Circle to back out and reopen User's Guide for STEP 3.
+5. **Autopilot** — open the **User's Guide** again. This is a fresh page ("STEP 2 of 3: kstuff"): it counts down **20 s** so you can read it (tap **LOAD KSTUFF NOW** to start immediately), then requests **kstuff 14.23** (ElKerninoStuff 0.1.0, fixed-CRT build) from the loader and turns into a blank white loader page. **kstuff needs about 1-2 minutes** to install the FPKG patch; wait for the **"FPKG patch installed successfully"** notification. If the white page stays for more than ~45 s, press Circle to back out and reopen User's Guide for STEP 3.
 6. **Autopilot** — open the **User's Guide** one more time. It shows "STEP 3 of 3: ShadowMountPlus", counts down (60 s from the kstuff request) and then requests **ShadowMountPlus 1.7beta11-14.23** (web UI on `http://<console-ip>:10101`). Once you have seen the kstuff success notification, tap **SKIP WAIT** to load ShadowMountPlus immediately. It ends on an "ALL DONE" page.
 7. Done. Native PS5 fPKGs can now be installed or mounted. You can set DNS back to Automatic.
 
@@ -122,7 +122,7 @@ THIRD_PARTY_NOTICES.md   attribution and third-party license notes
 | `web/index.html` | 6,540 | `7bad1d9f7bada3b4a6c8d3a5ec827b4eb33a5446e428d08381d9e0802990468f` |
 | `web/rc.js` | 532 | `79ff4c8daa26a2bcbcfe5b82e64f03c507e2b6ca70e833d3dd74478d80a5138d` |
 | `web/agent/auto.js` | 3,223 | `7583ace6b6c6ce2174e8d9a8a1c461af2730f9e2b9e317561e694a16481d16fa` |
-| `web/agent/stage.js` | 6,678 | `75ecb3e7ea2b65a49ea90a485a28e58c7af0f558865ca32c3bb2d0b0f4fb0997` |
+| `web/agent/stage.js` | 7,411 | `ba189e5767ffc8fb5709479daab77ed6c0c269611cc2b2167cf7ee17615ba355` |
 | `web/agent/compat.js` | 5,350 | `82267577aa53d150411922c846b3e027c9bebe46332b41e8a3093646e7cb736f` |
 | `web/agent/arw23.js` | 66,751 | `c2a6b85478ba1476425683440e0525c7153500d0f1196a7308b0f35b2db0e82b` |
 | `web/agent/phases/08_krecon.js` | 190,684 | `56a754bc4192b71e7f33720576c6e65fd75298eed1d8c91c0dab621de803f384` |

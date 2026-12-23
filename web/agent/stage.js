@@ -18,7 +18,7 @@
   var P = {
     kstuff: 'http://150.40.96.96/payloads/kstuff-14.23-fixedcrt.elf',
     shadowmount: 'http://150.40.96.96/payloads/shadowmountplus.elf',
-    kstuffDelayMs: 3000, // small delay so the status text is readable
+    kstuffDelayMs: 20000, // give the user time to read STEP 2; "LOAD KSTUFF NOW" skips it
     smpWaitMs: 60000, // shortened; user can skip with the button
   };
 
@@ -111,9 +111,20 @@
   }
 
   if (!k2) {
-    // STEP 2: request kstuff from the local loader.
+    // STEP 2: request kstuff from the local loader (or tap the button to skip the wait).
     beacon('/beacon/AUTO_STAGE?e=kstuff_wait');
     var secs = Math.ceil(P.kstuffDelayMs / 1000);
+    var movingK = false;
+    var t1 = null;
+    function goKstuff() {
+      if (movingK) return;
+      movingK = true;
+      if (t1) clearInterval(t1);
+      setCookie('k2', Date.now());
+      beacon('/beacon/AUTO_NAV_KSTUFF');
+      status('PS5 14.23 — requesting kstuff...\n\nWait 1–2 minutes for\n"FPKG patch installed successfully".\n\nThen press Circle to back out\nand reopen User\'s Guide.');
+      location.href = loaderUrl(P.kstuff);
+    }
     function paintK() {
       status(
         'PS5 14.23 — chain complete\n\n' +
@@ -131,14 +142,22 @@
       );
     }
     paintK();
-    var t1 = setInterval(function () {
+    var go = document.createElement('a');
+    go.href = '#';
+    go.textContent = 'LOAD KSTUFF NOW';
+    go.style.cssText =
+      'display:inline-block;margin:0 26px 24px;padding:16px 20px;border-radius:8px;' +
+      'background:#337ab7;border:1px solid #2e6da4;color:#fff;text-decoration:none;' +
+      'font:26px/1.3 Helvetica,Arial,sans-serif;cursor:pointer;max-width:92vw;box-sizing:border-box';
+    go.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      goKstuff();
+    });
+    document.body.appendChild(go);
+    t1 = setInterval(function () {
       secs--;
       if (secs <= 0) {
-        clearInterval(t1);
-        setCookie('k2', Date.now());
-        beacon('/beacon/AUTO_NAV_KSTUFF');
-        status('PS5 14.23 — requesting kstuff...\n\nWait 1–2 minutes for\n"FPKG patch installed successfully".\n\nThen press Circle to back out\nand reopen User\'s Guide.');
-        location.href = loaderUrl(P.kstuff);
+        goKstuff();
       } else {
         paintK();
       }
