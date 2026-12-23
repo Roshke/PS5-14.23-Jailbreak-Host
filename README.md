@@ -115,7 +115,7 @@ THIRD_PARTY_NOTICES.md   attribution and third-party license notes
 
 | File | Bytes | SHA-256 |
 | --- | ---: | --- |
-| `web/index.html` | 6,176 | `8761c679e0755aec79ba969069d58952cda8515b3237da1619e63c2570ea894e` |
+| `web/index.html` | 6,538 | `17372617c78696b1cf7b07fc6e2e82149e8abb9dbfbec6258225a08fcdb2008d` |
 | `web/rc.js` | 532 | `79ff4c8daa26a2bcbcfe5b82e64f03c507e2b6ca70e833d3dd74478d80a5138d` |
 | `web/agent/auto.js` | 3,263 | `8aa6b78ee0d184246f329d62d132a2083281bbc66bb0c27881c4f96718855af2` |
 | `web/agent/stage.js` | 5,607 | `6b2f0432ca445e39b15a8a55c7f92f3f73766d3cc04769b3f9df3454f94201cf` |
