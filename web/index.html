@@ -10,8 +10,7 @@
 </style>
 </head>
 <body>
-<pre id="status">PS5 14.23 — running WebKit chain
-Keep this page open. This takes about 30–60 seconds...</pre>
+<pre id="status">PS5 14.23 — starting...</pre>
 <script>
 (function () {
   // If the guide nests our page in a subframe, two copies of the trigger
@@ -28,10 +27,21 @@ Keep this page open. This takes about 30–60 seconds...</pre>
     return;
   }
 
+  var statusEl = document.getElementById('status');
+  function status(text) {
+    try {
+      if (statusEl) statusEl.textContent = text;
+    } catch (e) {}
+  }
+  function cookie(name) {
+    var m = document.cookie.match(new RegExp('(?:^|;\\s*)' + name + '=([^;]*)'));
+    return m ? decodeURIComponent(m[1]) : '';
+  }
+
   // Stage 2: the chain already ran in this boot (session cookie s2 is set).
-  // Show the payload page instead of running the chain again.
   if (location.search.indexOf('fresh=1') >= 0) {
     document.cookie = 's2=; path=/; max-age=0';
+    document.cookie = 'k2=; path=/; max-age=0';
     document.cookie = 's2s=; path=/; max-age=0';
   } else if (/(?:^|;\s*)s2=/.test(document.cookie)) {
     var sg = document.createElement('script');
@@ -40,12 +50,15 @@ Keep this page open. This takes about 30–60 seconds...</pre>
     return;
   }
 
-  // The guide caches aggressively. Load every script with the same unique
-  // stamp, in order, so a stale compat/arw/phase cannot mix with a fresh
-  // /rc.js.
   var stamp = Date.now();
   var files = ['/rc.js', '/agent/compat.js', '/agent/arw23.js', '/agent/auto.js'];
   var index = 0;
+  var mode = cookie('mode') === 'manual' ? 'manual' : 'auto';
+  var started = false;
+  var chooser = null;
+  var countdown = 12;
+  var timer = null;
+  var noteEl = null;
 
   function fail(source) {
     if (typeof window.settle === 'function') {
@@ -53,12 +66,6 @@ Keep this page open. This takes about 30–60 seconds...</pre>
     } else {
       document.title = 'load failed: ' + source;
     }
-  }
-
-  function status(text) {
-    try {
-      document.getElementById('status').textContent = text;
-    } catch (e) {}
   }
 
   function phase() {
@@ -87,7 +94,107 @@ Keep this page open. This takes about 30–60 seconds...</pre>
     document.head.appendChild(script);
   }
 
-  next();
+  function paintNote() {
+    if (noteEl) {
+      noteEl.textContent =
+        (mode === 'manual' ? 'Manual mode' : 'Autopilot mode') +
+        ' will start automatically in ' + countdown + ' s — tap an option to switch.';
+    }
+  }
+
+  function begin(selected) {
+    if (started) return;
+    started = true;
+    if (selected) mode = selected;
+    if (mode !== 'manual') mode = 'auto';
+    try {
+      document.cookie = 'mode=' + mode + '; path=/; max-age=2592000';
+    } catch (e) {}
+    if (timer) clearInterval(timer);
+    if (chooser && chooser.parentNode) chooser.parentNode.removeChild(chooser);
+    try {
+      navigator.sendBeacon('/beacon/AUTO_MODE_' + mode, '1');
+    } catch (e) {}
+    status(
+      'PS5 14.23 — running WebKit chain\n' +
+        '(' + (mode === 'manual' ? 'manual mode' : 'autopilot mode') + ')\n' +
+        'Keep this page open. This takes about 30–60 seconds...',
+    );
+    next();
+  }
+
+  function makeButton(id, title, sub, bg, border, color, subColor) {
+    var a = document.createElement('a');
+    a.id = id;
+    a.href = '#';
+    a.style.cssText =
+      'display:block;padding:12px 14px;margin:0 0 10px;border:1px solid ' + border + ';border-radius:6px;' +
+      'background:' + bg + ';color:' + color + ';text-decoration:none;font:16px/1.4 Helvetica,Arial,sans-serif;' +
+      'max-width:680px;box-sizing:border-box;cursor:pointer';
+    var b = document.createElement('b');
+    b.textContent = title;
+    a.appendChild(b);
+    a.appendChild(document.createElement('br'));
+    var s = document.createElement('span');
+    s.style.cssText = 'font-size:13px;color:' + subColor;
+    s.textContent = sub;
+    a.appendChild(s);
+    return a;
+  }
+
+  // Start screen: autopilot or manual (PC / phone control page).
+  status('');
+  chooser = document.createElement('div');
+  chooser.id = 'chooser';
+  chooser.style.cssText = 'padding:16px 18px';
+  var head = document.createElement('div');
+  head.style.cssText = 'color:#9f9;font:14px/1.5 Menlo,Consolas,monospace;margin-bottom:12px';
+  head.textContent = 'PS5 14.23 — how should payloads be loaded after the chain?';
+  chooser.appendChild(head);
+
+  var btnAuto = makeButton(
+    'ch-auto',
+    'Autopilot (recommended)',
+    'Chain → kstuff → ShadowMountPlus, guided by this page.',
+    '#337ab7',
+    '#2e6da4',
+    '#ffffff',
+    '#dceaf7'
+  );
+  var btnManual = makeButton(
+    'ch-manual',
+    'Manual — PC / phone',
+    'Chain only. You send kstuff and ShadowMountPlus from http://150.40.96.96/control.html.',
+    '#222222',
+    '#444444',
+    '#dddddd',
+    '#aaaaaa'
+  );
+  chooser.appendChild(btnAuto);
+  chooser.appendChild(btnManual);
+  noteEl = document.createElement('div');
+  noteEl.style.cssText = 'color:#888;font:12px/1.5 Menlo,Consolas,monospace';
+  chooser.appendChild(noteEl);
+  document.body.appendChild(chooser);
+
+  btnAuto.addEventListener('click', function (ev) {
+    ev.preventDefault();
+    begin('auto');
+  });
+  btnManual.addEventListener('click', function (ev) {
+    ev.preventDefault();
+    begin('manual');
+  });
+
+  paintNote();
+  timer = setInterval(function () {
+    countdown--;
+    if (countdown <= 0) {
+      begin();
+    } else {
+      paintNote();
+    }
+  }, 1000);
 })();
 </script>
 </body>

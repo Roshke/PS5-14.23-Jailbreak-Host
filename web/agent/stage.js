@@ -61,6 +61,29 @@
     return;
   }
 
+  var mode = 'auto';
+  try {
+    var mm = document.cookie.match(/(?:^|;\s*)mode=([^;]*)/);
+    if (mm && decodeURIComponent(mm[1]) === 'manual') mode = 'manual';
+  } catch (e) {}
+
+  if (mode === 'manual') {
+    beacon('/beacon/AUTO_STAGE?e=manual');
+    status(
+      'PS5 14.23 — chain complete (manual mode)\n\n' +
+        'ELF loader is running on TCP 9021.\n' +
+        'Send payloads from your PC or phone:\n' +
+        '  http://150.40.96.96/control.html\n\n' +
+        '1. Load kstuff 14.23  -> wait 1–2 minutes for\n' +
+        '   "FPKG patch installed successfully"\n' +
+        '2. Load ShadowMountPlus  -> web UI http://<console-ip>:10101\n' +
+        '3. Load ftpsrv (optional)\n\n' +
+        'To let the guide load payloads automatically, reboot, open User\'s Guide\n' +
+        'and choose "Autopilot" on the start screen.',
+    );
+    return;
+  }
+
   if (s2s) {
     beacon('/beacon/AUTO_STAGE?e=done');
     status(

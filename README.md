@@ -14,11 +14,13 @@ Tethered: everything is in memory, a reboot cleans the console and you run it ag
 ## What a visit does
 
 1. You set the console DNS to `150.40.96.96` and open **Settings -> Guide & Tips, Health & Safety, and Other Information -> User's Guide**.
-2. The User's Guide request for `manuals.playstation.net` goes to our host. The page runs the 14.23 WebKit chain (userland R/W -> kernel R/W -> root -> sandbox escape -> `jitshm`) and starts `elfldr` on the console's TCP port **9021**.
-3. The page marks this boot with a session cookie and shows `CHAIN COMPLETE`. The WebContent process then usually dies (the console shows the **"System Software Error" CE-108262-9** dialog with debug notes such as `Spawning elfldr.elf...` / `Bootstrapping elfldr.elf...` — press **OK**; if **"There is not enough free system memory"** appears, press **OK**, then the **PS button** to back out to the Home screen). `elfldr` keeps running on TCP **9021**.
-4. Open the **User's Guide** again. This is a fresh page ("STEP 2 of 3: kstuff") that requests **kstuff 14.23** (ElKerninoStuff 0.1.0, fixed-CRT build) from the loader and turns into a blank white loader page. **kstuff needs about 1-2 minutes** to install the FPKG patch; wait for the **"FPKG patch installed successfully"** notification.
-5. Open the **User's Guide** one more time. It shows "STEP 3 of 3: ShadowMountPlus", counts down the remaining kstuff patch time and then requests **ShadowMountPlus 1.7beta11-14.23** (web UI on `http://<console-ip>:10101`). It ends on a "payloads loaded" page.
-6. Done. Native PS5 fPKGs can now be installed or mounted. Optional extra payloads (ftpsrv, retries) can be sent from the [payload control page](http://150.40.96.96/control.html) with the console IP. You can set DNS back to Automatic.
+2. The start screen asks how payloads should be loaded: **Autopilot** (default) or **Manual — PC / phone** (tap to choose; after 12 seconds it starts automatically with your last choice). The choice is saved in a 30-day `mode` cookie.
+3. The page runs the 14.23 WebKit chain (userland R/W -> kernel R/W -> root -> sandbox escape -> `jitshm`) and starts `elfldr` on the console's TCP port **9021**.
+4. **Autopilot:** the page marks this boot with a session cookie and shows `CHAIN COMPLETE`. The WebContent process then usually dies (the console shows the **"System Software Error" CE-108262-9** dialog with debug notes such as `Spawning elfldr.elf...` / `Bootstrapping elfldr.elf...` — press **OK**; if **"There is not enough free system memory"** appears, press **OK**, then the **PS button** to back out to the Home screen). `elfldr` keeps running on TCP **9021**.
+   **Manual:** same chain and dialogs, but the guide does not load any payload; reopen User's Guide for a reminder page and send payloads from the [payload control page](http://150.40.96.96/control.html) on a PC or phone (kstuff -> wait 1-2 min for `FPKG patch installed successfully` -> ShadowMountPlus -> optional ftpsrv).
+5. **Autopilot** — open the **User's Guide** again. This is a fresh page ("STEP 2 of 3: kstuff") that requests **kstuff 14.23** (ElKerninoStuff 0.1.0, fixed-CRT build) from the loader and turns into a blank white loader page. **kstuff needs about 1-2 minutes** to install the FPKG patch; wait for the **"FPKG patch installed successfully"** notification.
+6. **Autopilot** — open the **User's Guide** one more time. It shows "STEP 3 of 3: ShadowMountPlus", counts down the remaining kstuff patch time and then requests **ShadowMountPlus 1.7beta11-14.23** (web UI on `http://<console-ip>:10101`). It ends on a "payloads loaded" page.
+7. Done. Native PS5 fPKGs can now be installed or mounted. You can set DNS back to Automatic.
 
 Why three guide opens? From the User's Guide origin, `fetch`/XHR to `127.0.0.1:9021` is blocked as mixed content, but top-level navigation to the loader's HTTP URL works. After that navigation the page script is gone, and the chain page's WebContent process dies right after the chain — so each later step is a fresh guide load driven by session cookies (`s2`, `k2`, `s2s`).
 
@@ -27,11 +29,13 @@ Why three guide opens? From the User's Guide origin, `fetch`/XHR to `127.0.0.1:9
 1. On the PS5: **Settings -> Network -> Settings -> Set Up Internet Connection -> your network -> Advanced Settings -> DNS Settings -> Manual**.
    - **Primary DNS:** `150.40.96.96`
    - **Secondary DNS:** `0.0.0.0`
-2. **Settings -> Guide & Tips, Health & Safety, and Other Information -> User's Guide**.
-3. Accept the self-signed certificate warning for `manuals.playstation.net` (Cross; sometimes it needs a second press).
-4. The dark page shows green status text (`PS5 14.23 - running WebKit chain ...`, about 30-60 s), then `CHAIN COMPLETE`. Expected: **"System Software Error" (CE-108262-9)** with debug notes about the ELF loader -> press **OK**; if **"There is not enough free system memory"** appears -> press **OK**, then **PS button** -> back out to the **Home screen**. Do not reboot; the loader keeps running on TCP 9021.
-5. From Home open **Settings -> Guide & Tips... -> User's Guide** again. The page shows "STEP 2 of 3: kstuff", requests kstuff automatically and turns into a blank white loader page. Wait **1-2 minutes** for `Installing FPKG patch. Please wait...` then `FPKG patch installed successfully`. (If the error/memory dialogs appear here too, press OK and back out; the loader keeps running.)
-6. Open the **User's Guide** once more. It shows "STEP 3 of 3: ShadowMountPlus", counts down the remaining patch time and requests ShadowMountPlus. After `payloads loaded`, open `http://<console-ip>:10101` (or use the [payload control page](http://150.40.96.96/control.html) on a PC or phone: enter the console IP, links update live and open in new tabs, for kstuff / ShadowMountPlus / ftpsrv manually).
+2. **Settings -> Guide & Tips, Health & Safety, and Other Information -> User's Guide**. Accept the self-signed certificate warning for `manuals.playstation.net` (Cross; sometimes it needs a second press).
+3. On the start screen choose **Autopilot** or **Manual — PC / phone** (or wait 12 s; your last choice is remembered, default Autopilot).
+4. The dark page shows green status text (`PS5 14.23 - running WebKit chain (autopilot mode) ...`, about 30-60 s), then `CHAIN COMPLETE`. Expected: **"System Software Error" (CE-108262-9)** with debug notes about the ELF loader -> press **OK**; if **"There is not enough free system memory"** appears -> press **OK**, then **PS button** -> back out to the **Home screen**. Do not reboot; the loader keeps running on TCP 9021.
+5. **Autopilot:** from Home open **Settings -> Guide & Tips... -> User's Guide** again. The page shows "STEP 2 of 3: kstuff", requests kstuff automatically and turns into a blank white loader page. Wait **1-2 minutes** for `Installing FPKG patch. Please wait...` then `FPKG patch installed successfully`. (If the error/memory dialogs appear here too, press OK and back out; the loader keeps running.)
+6. **Autopilot:** open the **User's Guide** once more. It shows "STEP 3 of 3: ShadowMountPlus", counts down the remaining patch time and requests ShadowMountPlus. After `payloads loaded`, open `http://<console-ip>:10101` (or use the [payload control page](http://150.40.96.96/control.html) on a PC or phone: enter the console IP, links update live and open in new tabs, for kstuff / ShadowMountPlus / ftpsrv manually).
+
+   **Manual:** instead of steps 5-6, open the control page on a PC/phone, enter the console IP and press kstuff (wait for the success notification), then ShadowMountPlus, then optional ftpsrv. Reopening User's Guide in manual mode shows a reminder page.
 
 If the chain does not finish, close and reopen User's Guide (fresh WebContent process). A console crash needs a manual power cycle.
 
@@ -91,15 +95,15 @@ Useful details for other firmware ports: the 14.23 `ucontext` shift, the FontSeg
 
 ```
 web/                     static bundle served for manuals.playstation.net
-  index.html             loader page (status text + stage detection + chain loader)
+  index.html             loader page: start-screen mode chooser (Autopilot/Manual) + stage detection + chain loader
   rc.js                  geometry / stage configuration + kstuff autopilot config
   agent/
     compat.js            environment shim (logging, beacon transport, globals)
     arw23.js             FontFace UAF -> userland arbitrary read/write (14.23 build)
     phases/08_krecon.js  FontSeg ARW stage, SROP/native stage hand-off
     dq12_extra.js        kernel R/W, root, sandbox escape, jitshm, ELF load (+ one-line __autoChainDone hook at the end)
-    auto.js              chain-end hook: sets session cookie s2 + shows expected-dialog hints (no timers)
-    stage.js             guide stage 2/3: request kstuff, then (after ~100 s) request ShadowMountPlus
+    auto.js              chain-end hook: sets session cookie s2 + shows dialog hints / manual-mode reminder (no timers)
+    stage.js             fresh-page stage: Autopilot requests kstuff then (after ~100 s) ShadowMountPlus; Manual shows a reminder page
     elfldr.elf           stock elfldr (fetched by the chain)
 elfldr-src/              matching elfldr source, GPL-3.0 (see its LICENSE)
 evidence/VERIFIED_RUN.md timings and key beacon output from the verified runs
@@ -111,10 +115,10 @@ THIRD_PARTY_NOTICES.md   attribution and third-party license notes
 
 | File | Bytes | SHA-256 |
 | --- | ---: | --- |
-| `web/index.html` | 2,867 | `37fe56e3cb015a7ae6e2a75f78e24446a98676ba691178978a7c952bee1be318` |
+| `web/index.html` | 6,176 | `8761c679e0755aec79ba969069d58952cda8515b3237da1619e63c2570ea894e` |
 | `web/rc.js` | 532 | `79ff4c8daa26a2bcbcfe5b82e64f03c507e2b6ca70e833d3dd74478d80a5138d` |
-| `web/agent/auto.js` | 2,052 | `416b1ce511acb125718fe5cd76b9eac1863a5fb50ffba836abb06b0e41a42e0e` |
-| `web/agent/stage.js` | 4,739 | `63269e3017e3b45281119ca67664501f3c62770ac8291e49b209393060b9dc25` |
+| `web/agent/auto.js` | 3,263 | `8aa6b78ee0d184246f329d62d132a2083281bbc66bb0c27881c4f96718855af2` |
+| `web/agent/stage.js` | 5,607 | `6b2f0432ca445e39b15a8a55c7f92f3f73766d3cc04769b3f9df3454f94201cf` |
 | `web/agent/compat.js` | 5,350 | `82267577aa53d150411922c846b3e027c9bebe46332b41e8a3093646e7cb736f` |
 | `web/agent/arw23.js` | 66,751 | `c2a6b85478ba1476425683440e0525c7153500d0f1196a7308b0f35b2db0e82b` |
 | `web/agent/phases/08_krecon.js` | 190,684 | `56a754bc4192b71e7f33720576c6e65fd75298eed1d8c91c0dab621de803f384` |
