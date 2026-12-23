@@ -40,6 +40,18 @@ Keep these notices and licenses with any copy or redistribution.
 - **Fixed build:** `PoxiiTV/kstuff-14.23-fixed` (v0.1.0-fixedcrt).
 - **Use:** recommended follow-up payload; not included in this repository.
 
+## ShadowMountPlus / ShadowMountPlus-14.23 (hosted on the project host, not bundled here)
+
+- **Work:** `Fenix46/ShadowMountPlus-14.23` (1.7beta11-14.23), based on `drakmor/shadowMountPlus`.
+- **License:** GPL-3.0-or-later.
+- **Use:** hosted binary payload at `http://150.40.96.96/payloads/shadowmountplus.elf` (extracted from the unmodified upstream release zip) with license and source links in `http://150.40.96.96/payloads/README.txt`.
+
+## ftpsrv (hosted on the project host, not bundled here)
+
+- **Work:** `ps5-payload-dev/ftpsrv` v0.23, <https://github.com/ps5-payload-dev/ftpsrv>.
+- **License:** GPL-3.0-or-later.
+- **Use:** hosted optional payload at `http://150.40.96.96/payloads/ftpsrv-ps5.elf`.
+
 ## License of this repository
 
 Files authored for this project are MIT licensed (see `LICENSE`).
