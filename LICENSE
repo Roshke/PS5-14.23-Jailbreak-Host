@@ -1,6 +1,6 @@
 MIT License
 
-Copyright (c) 2026 PS5 14.23 WebKit Chain contributors
+Copyright (c) 2026 PS5 Jailbreak Host contributors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -19,12 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
-Notes:
-
-- `web/agent/arw23.js` is derived from the ZigZagBoi1/V14.00-v14.23-Research
-  repository (CC BY-NC 4.0); see THIRD_PARTY_NOTICES.md.
-- `web/agent/elfldr.elf` and `elfldr-src/` are from ps5-payload-dev/elfldr
-  (GPL-3.0-or-later); see elfldr-src/LICENSE.
-- The kernel-stage design follows the public PS5 14.20 full WebKit chain
-  (PR #415, MIT, Copyright (c) 2026 Andrew-dll) and its 14.23 port (PR #417).

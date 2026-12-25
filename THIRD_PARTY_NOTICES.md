@@ -1,62 +1,95 @@
 # Third-party notices
 
-This repository contains or derives from the following third-party work.
-Keep these notices and licenses with any copy or redistribution.
+The retired custom 14.23 chain (archived at tag `pre-elnino` / branch
+`legacy-14.23-chain`) is no longer served. The live host at `150.40.96.96` runs the
+third-party works below. Keep these notices and licenses with any copy or
+redistribution.
 
-## WebKit ARW and research base
+## ElNino
 
-- **Work:** `ZigZagBoi1/V14.00-v14.23-Research` — <https://github.com/ZigZagBoi1/V14.00-v14.23-Research>
-- **Files affected:** `web/agent/arw23.js` (derived from `exploit/webkit/arw.js` with 14.23 observation hooks); parts of `web/agent/phases/08_krecon.js` and `web/agent/dq12_extra.js` follow the repository's research and conventions.
-- **License:** Creative Commons Attribution-NonCommercial 4.0 International (CC BY-NC 4.0), Copyright (c) 2026 Marwan Mohamed (@ZiggyVall). Full text: <https://creativecommons.org/licenses/by-nc/4.0/legalcode>
-- **Changes:** firmware 14.23 gadget offsets and heap geometry, FontSeg spray/reclaim variant, recon logging hooks, 14.23 kernel stages and ELF loader stage.
+- **Work:** `BreadJS/elnino` — <https://github.com/BreadJS/elnino>
+- **Authors:** BreadJS, Ascend & GK1899; PR credits n13ldo (14.00), siddhi ^^ (14.40 & 14.42).
+- **License:** GNU General Public License v3.0 (see the upstream `LICENSE`).
+- **Pinned commit:** `8f31ebde107afa98dbda9a8f5ab47c6e0e87f42e` (2026-12-24).
+- **Hosted files:** `elnino/index.html`, `elnino/styles.css`, `elnino/project-logo.png`,
+  `elnino/elfldr.elf`, `elnino/src/**`, and `elnino/LICENSE`.
+- **Changes made for this host:** `index.html` title updated and the GitHub Pages
+  fallback removed (loads local `src/main.js` only, shows the restart banner on load
+  failure); `src/main.js` `pmUrl` changed to the self-hosted Payload Manager ELF
+  `http://150.40.96.96/payloads/pldmgr_v0.6.6.elf` (comments updated accordingly).
+  No exploit logic was changed.
+- **Bundled `elfldr.elf`:** 394,480 bytes, SHA-256
+  `64f883bd4270f5d265df0761913db550dbe9e8910169e2e637033ed954bebea5` (ElNino's build
+  of ps5-payload-dev/elfldr). Upstream source:
+  <https://github.com/ps5-payload-dev/elfldr>, GPL-3.0.
 
-## PS5 14.20 full WebKit chain (PR #415)
+## PS5 Payload Manager
 
-- **Work:** Unkown607, `PS5-14.20-WebKit-Chain`, merged as PR #415 into the research repository.
-- **Reference:** <https://github.com/Unkown607/PS5-14.20-WebKit-Chain>
-- **License:** MIT License, Copyright (c) 2026 Andrew-dll.
-- **Use:** the kernel-stage design (GPU stale-PTE / fd-table reclaim, fake pipe kernel read/write, root / security_flags / sandbox escape, jitshm ELF load sequence) was used as the reference for the 14.23 implementation.
+- **Work:** `itsPLK/ps5-payload-manager` v0.6.6 —
+  <https://github.com/itsPLK/ps5-payload-manager>
+- **License:** GNU General Public License v3.0.
+- **Hosted file:** `payloads/pldmgr_v0.6.6.elf` — 2,845,144 bytes, SHA-256
+  `a8034055d6f9beaf4dffa4601d6505172579ab0c5f16874966f3bae89efce39f`.
+- **Notes:** This is ElNino's bundled build (patch commit
+  `6047542d898e69f6f885607045421191e2ef3f04`, "loader: Patch elfldr and Payload Manager
+  for 14.40"), not the unpatched upstream release asset (SHA-256
+  `43817f3d8bc7ab7fde0d38b042b16bd5593999ffca00cbcceef0d9efde087e43`).
+  Source: upstream repository above and ElNino commit `6047542`.
 
-## PS5 14.23 port (PR #417)
+## ElKerninoStuff / kstuff-ng
 
-- **Work:** nyck511, "payloads: PS5 14.23 PR #415-derived kernel R/W and ELF entry proof", PR #417 of the research repository.
-- **Use:** 14.23 candidate offsets/calibration and the three-site `elfldr` firmware-selector patch (`0x22` -> `0x23`).
+- **Work:** `Fenix46/kstuff-ng-14.23` releases v0.1.4 and v0.1.3 —
+  <https://github.com/Fenix46/kstuff-ng-14.23>
+- **Authors:** Fenix46, BreadJS and contributors; 0.1.4 fast-race change by eymenhuda
+  (PR #17).
+- **License:** GNU General Public License v3.0.
+- **Hosted files:**
+  - `payloads/kstuff.elf` (0.1.4) — 2,031,528 bytes, SHA-256
+    `f8bcdcb34d06631cdc307df6a4b5aab83c09bb1fc6eb839470f4ddfbea02f4d9`
+  - `payloads/kstuff-0.1.3.elf` (0.1.3 fallback) — 2,031,528 bytes, SHA-256
+    `c84ffeb09eb91c861d4a9ea523dd4c4c8237e04781242c1ec89237f33dd8b6b5`
+- **Notes:** Unmodified upstream release binaries. Supported profiles listed by the
+  release notes: 14.00, 14.10, 14.20, 14.22, 14.23, 14.40, 14.42.
 
-## Kernel offsets
+## ShadowMountPlus
 
-- **Work:** `blitzedzz-3/ps5-14.23-kernel-rw`, <https://github.com/blitzedzz-3>
-- **Use:** live-verified 14.23 kernel offsets and payload tooling (not bundled).
+- **Work:** `Fenix46/ShadowMountPlus-14.23`, based on `drakmor/ShadowMountPlus`.
+- **Source:** <https://github.com/Fenix46/ShadowMountPlus-14.23>
+- **License:** GNU General Public License v3.0.
+- **Hosted files:**
+  - `payloads/shadowmountplus.elf` (1.7beta11-14.23.2) — 3,614,944 bytes, SHA-256
+    `daa33717855bfb01d3ba25142472e7840c1c6e56946015364bb8b107e210c63e`
+  - `payloads/ShadowMountPlus_1.7beta11-14.23.2.zip` — 1,901,831 bytes, unmodified
+    upstream archive.
+- **Notes:** Extracted unmodified from the upstream release archive. Release notes
+  list SceShellCore offsets for 14.00, 14.10, 14.20, 14.22, 14.23, 14.40 and 14.42.
 
-## ps5-payload-elfldr
+## ftpsrv
 
-- **Work:** `ps5-payload-dev/elfldr` (John Tornblom and contributors), <https://github.com/ps5-payload-dev/elfldr>
-- **Files:** `web/agent/elfldr.elf` and `elfldr-src/`
-- **License:** GNU General Public License v3.0 or later (see `elfldr-src/LICENSE`).
-- **Notes:** `elfldr.elf` is the stock 394,480-byte build (SHA-256 `414b08604a058c6a464b13bdbc43b1cc200096bdbd1b16412b31c360e3856b84`). The matching source is included in `elfldr-src/`. The chain patches the firmware-selector compare in memory at load time; the file on disk is unmodified.
+- **Work:** `ps5-payload-dev/ftpsrv` v0.23 —
+  <https://github.com/ps5-payload-dev/ftpsrv>
+- **License:** GNU General Public License v3.0.
+- **Hosted file:** `payloads/ftpsrv-ps5.elf` — 192,728 bytes, SHA-256
+  `93a20d6279e41af4a3d7c5d19edfa7954711a30e6dee921f7a33f3e447ef2ab9`.
+- **Notes:** Unmodified upstream release binary; optional generic payload. v0.23
+  release notes add SELF decryption on firmware 14.23.
 
-## kstuff-ng / ElKerninoStuff (not bundled)
+## License text
 
-- **Work:** `Fenix46/kstuff-ng-14.23` (ElKerninoStuff 0.1.0), maintainers Fenix46 and BreadJS; upstream kstuff-ng maintainers include sleirsgoevy, EchoStretch, drakmor and others.
-- **Fixed build:** `PoxiiTV/kstuff-14.23-fixed` (v0.1.0-fixedcrt).
-- **Use:** recommended follow-up payload; not included in this repository.
+The GPL-3.0 license text is hosted at
+<http://150.40.96.96/payloads/LICENSE-GPL-3.0.txt>. All binaries belong to their
+respective authors; the upstream repositories above are authoritative.
 
-## ShadowMountPlus / ShadowMountPlus-14.23 (hosted on the project host, not bundled here)
+## Archived work
 
-- **Work:** `Fenix46/ShadowMountPlus-14.23` (1.7beta11-14.23), based on `drakmor/shadowMountPlus`.
-- **License:** GPL-3.0-or-later.
-- **Use:** hosted binary payload at `http://150.40.96.96/payloads/shadowmountplus.elf` (extracted from the unmodified upstream release zip) with license and source links in `http://150.40.96.96/payloads/README.txt`.
+The retired in-house 14.23 chain (including its CC BY-NC 4.0 WebKit research base,
+elfldr source, portal and evidence files) is not served from this host or included in
+the current tree. It remains available at the `pre-elnino` tag and
+`legacy-14.23-chain` branch for historical reference, with the original license and
+credits notices from commit `6864910`.
 
-## ftpsrv (hosted on the project host, not bundled here)
+## Repository license
 
-- **Work:** `ps5-payload-dev/ftpsrv` v0.23, <https://github.com/ps5-payload-dev/ftpsrv>.
-- **License:** GPL-3.0-or-later.
-- **Use:** hosted optional payload at `http://150.40.96.96/payloads/ftpsrv-ps5.elf`.
-
-## License of this repository
-
-Files authored for this project are MIT licensed (see `LICENSE`).
-`web/agent/arw23.js` remains subject to CC BY-NC 4.0 (non-commercial, attribution).
-`web/agent/elfldr.elf` and `elfldr-src/` remain subject to GPL-3.0-or-later.
-Because of the CC BY-NC component, redistribution of this bundle as a whole is
-non-commercial only; the MIT-licensed parts may also be reused separately
-under MIT.
+The notice and documentation in this repository are MIT licensed (see `LICENSE`).
+This project is not affiliated with Sony Interactive Entertainment. No game dumps or
+piracy files are hosted or linked.
