@@ -5,6 +5,9 @@
 > `legacy-14.23-chain` branch and the `pre-elnino` tag. This repository is now only
 > a notice and credits page; the public host runs **ElNino** instead.
 
+Want to host it yourself? See **[SELF_HOSTING.md](SELF_HOSTING.md)** for a basic
+LAN (PC) and VPS setup guide.
+
 The host at **`150.40.96.96`** now serves the **ElNino** WebKit jailbreak by
 **BreadJS**, **Ascend** & **GK1899** for PS5 firmware:
 
