@@ -250,7 +250,7 @@ Use prebuilt upstream files (no compiling needed):
 - **Payload Manager v0.6.6** — itsPLK — <https://github.com/itsPLK/ps5-payload-manager>
   (ElNino ships its 14.40-patched build)
 - **ElKerninoStuff / kstuff** — Fenix46, BreadJS and contributors —
-  <https://github.com/Fenix46/kstuff-ng-14.23> (v0.1.4 supports 14.00–14.42)
+  <https://github.com/Fenix46/kstuff-ng-14.23> (v0.1.5 supports 14.00-14.42)
 - **ShadowMountPlus** — Fenix46 / drakmor —
   <https://github.com/Fenix46/ShadowMountPlus-14.23>
   (1.7beta11-14.23.2 covers 14.00–14.42)
@@ -274,7 +274,8 @@ with Sony Interactive Entertainment.
 - **Do not publish private data:** keep access logs, SSH keys, tokens and
   personal files off any public repo/web root.
 - **Credits:** ElNino by BreadJS, Ascend & GK1899; Payload Manager by itsPLK;
-  kstuff by Fenix46, BreadJS and contributors (0.1.4 fast-race by eymenhuda);
+  kstuff by Fenix46, BreadJS and contributors (rest-mode wake fix by Pyro1992/Zha0yuE,
+  fast-race by eymenhuda);
   ShadowMountPlus by drakmor/Fenix46; ftpsrv and elfldr by ps5-payload-dev.
   Keep the upstream GPL-3.0 licenses and notices.
 

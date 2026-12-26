@@ -47,12 +47,12 @@ All files are **prebuilt upstream releases**; nothing is compiled by this host.
 | --- | --- | --- |
 | **ElNino chain** | [BreadJS/elnino](https://github.com/BreadJS/elnino) — BreadJS, Ascend & GK1899. Pinned commit `8f31ebde107afa98dbda9a8f5ab47c6e0e87f42e`; GPL-3.0. Host copy changes only: removed the upstream GitHub Pages fallback and pointed `pmUrl` at the self-hosted Payload Manager. | `/elnino/` (JS/HTML), `elfldr.elf` 394,480 B `64f883bd4270f5d265df0761913db550dbe9e8910169e2e637033ed954bebea5` |
 | **Payload Manager v0.6.6** | [itsPLK/ps5-payload-manager](https://github.com/itsPLK/ps5-payload-manager), [ElNino's patched build](https://github.com/BreadJS/elnino) (commit `6047542`, 14.40 firmware check); GPL-3.0. | `pldmgr_v0.6.6.elf` — 2,845,144 B — `a8034055d6f9beaf4dffa4601d6505172579ab0c5f16874966f3bae89efce39f` |
-| **ElKerninoStuff 0.1.4 (kstuff)** | [Fenix46/kstuff-ng-14.23](https://github.com/Fenix46/kstuff-ng-14.23) — Fenix46, BreadJS and contributors; GPL-3.0. | `kstuff.elf` — 2,031,528 B — `f8bcdcb34d06631cdc307df6a4b5aab83c09bb1fc6eb839470f4ddfbea02f4d9` (0.1.3 fallback: `kstuff-0.1.3.elf`, `c84ffeb09eb91c861d4a9ea523dd4c4c8237e04781242c1ec89237f33dd8b6b5`) |
+| **ElKerninoStuff 0.1.5 (kstuff)** | [Fenix46/kstuff-ng-14.23](https://github.com/Fenix46/kstuff-ng-14.23) — Fenix46, BreadJS and contributors; GPL-3.0. | `kstuff.elf` — 2,031,528 B — `0c6c39e512a52aba6f5075dbb699a60aa76f9848e13e4f323e7f4115c577a7c2` (0.1.4 fallback: `kstuff-0.1.4.elf`, `f8bcdcb34d06631cdc307df6a4b5aab83c09bb1fc6eb839470f4ddfbea02f4d9`) |
 | **ShadowMountPlus 1.7beta11-14.23.2** | [Fenix46/ShadowMountPlus-14.23](https://github.com/Fenix46/ShadowMountPlus-14.23), based on [drakmor](https://github.com/drakmor); GPL-3.0. | `shadowmountplus.elf` — 3,614,944 B — `daa33717855bfb01d3ba25142472e7840c1c6e56946015364bb8b107e210c63e` |
 | **ftpsrv v0.23** (optional) | [ps5-payload-dev/ftpsrv](https://github.com/ps5-payload-dev/ftpsrv); GPL-3.0. | `ftpsrv-ps5.elf` — 192,728 B — `93a20d6279e41af4a3d7c5d19edfa7954711a30e6dee921f7a33f3e447ef2ab9` |
 
 Payloads are served uncompressed at **`http://150.40.96.96/payloads/`** with GPL-3.0
-license text and a README. Release notes coverage: ElNino, ElKerninoStuff 0.1.4 and
+license text and a README. Release notes coverage: ElNino, ElKerninoStuff 0.1.5 and
 ShadowMountPlus 1.7beta11-14.23.2 list all seven firmwares above; Payload Manager is
 ElNino's patched build; ftpsrv v0.23 is a generic optional payload verified on 14.23.
 
@@ -63,7 +63,8 @@ See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for license details.
 - **BreadJS**, **Ascend** & **GK1899** — ElNino.
 - **itsPLK** — PS5 Payload Manager.
 - **Fenix46**, **BreadJS** and the kstuff-ng maintainers — ElKerninoStuff / kstuff.
-  Fast-race change in 0.1.4 by **eymenhuda** (PR #17).
+  0.1.5 rest-mode wake fix by **Pyro1992** and **Zha0yuE**; 0.1.4 fast-race change
+  by **eymenhuda** (PR #17).
 - **drakmor** — original ShadowMountPlus; **Fenix46** — 14.xx fork.
 - **ps5-payload-dev** (John Törnblom and contributors) — elfldr and ftpsrv.
 - ElNino credits: SSN (Jaden Miller) for userland R/W; TFujiwara; discodrew;

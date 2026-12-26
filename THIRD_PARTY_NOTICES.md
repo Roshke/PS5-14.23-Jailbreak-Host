@@ -38,16 +38,16 @@ redistribution.
 
 ## ElKerninoStuff / kstuff-ng
 
-- **Work:** `Fenix46/kstuff-ng-14.23` releases v0.1.4 and v0.1.3 —
+- **Work:** `Fenix46/kstuff-ng-14.23` releases v0.1.5 and v0.1.4 —
   <https://github.com/Fenix46/kstuff-ng-14.23>
-- **Authors:** Fenix46, BreadJS and contributors; 0.1.4 fast-race change by eymenhuda
-  (PR #17).
+- **Authors:** Fenix46, BreadJS and contributors; 0.1.5 rest-mode wake fix by
+  Pyro1992 and Zha0yuE; 0.1.4 fast-race change by eymenhuda (PR #17).
 - **License:** GNU General Public License v3.0.
 - **Hosted files:**
-  - `payloads/kstuff.elf` (0.1.4) — 2,031,528 bytes, SHA-256
+  - `payloads/kstuff.elf` (0.1.5) — 2,031,528 bytes, SHA-256
+    `0c6c39e512a52aba6f5075dbb699a60aa76f9848e13e4f323e7f4115c577a7c2`
+  - `payloads/kstuff-0.1.4.elf` (0.1.4 fallback) — 2,031,528 bytes, SHA-256
     `f8bcdcb34d06631cdc307df6a4b5aab83c09bb1fc6eb839470f4ddfbea02f4d9`
-  - `payloads/kstuff-0.1.3.elf` (0.1.3 fallback) — 2,031,528 bytes, SHA-256
-    `c84ffeb09eb91c861d4a9ea523dd4c4c8237e04781242c1ec89237f33dd8b6b5`
 - **Notes:** Unmodified upstream release binaries. Supported profiles listed by the
   release notes: 14.00, 14.10, 14.20, 14.22, 14.23, 14.40, 14.42.
 
